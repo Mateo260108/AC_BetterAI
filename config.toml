@@ -1,0 +1,66 @@
+[juego]
+ruta = 'C:\Program Files (x86)\Steam\steamapps\common\assettocorsa'
+
+[rivales]
+agarre = 1.0               # 1 = el mismo que tu coche; AC regala a sus rivales 1.2
+
+# Fuerza («Opponents strength»): 100 = todo lo que sabe hacer el piloto.
+[fuerza]
+ritmo_por_punto = 0.003    # velocidad que pierde por cada punto por debajo de 100
+curva_floja = 0.006        # lo que puede flojear, además, en una curva concreta...
+curva_floja_por_punto = 0.0008   # ...y lo que crece por cada punto por debajo de 100
+
+# La agresividad («Opponents aggression») mueve los pares [tranquilo, apurado]: con 50 parte del primer
+# valor; con 100, de más de la mitad del camino; con 0 es aún más prudente. También cambia la paciencia
+# y desde cuándo se defiende.
+[carrera]
+frenada = 0.95             # parte de la frenada del coche que supone para sí mismo y para el de delante
+distancia_min_m = 0.5      # hueco mínimo entre paragolpes
+v_lateral = 3.0            # m/s, rapidez al cambiar de línea
+acel_lateral = 4.5         # m/s², para no dar volantazos
+agarre = 0.82              # parte del agarre que usa fuera de su línea
+agarre_paralelo = 0.87     # y con otro coche al lado
+averiado = 0.75            # si va a menos de esta parte de su ritmo, lo esquiva también en plena curva
+
+# En paralelo. A 0 se tocan; un roce no importa.
+separacion_m = 0.4         # hueco lateral en curva
+separacion_recta_m = 0.4
+arrima_ms = 0.5            # lo deprisa que vuelve a su línea si le sobra sitio
+cerrar_m = 4.0             # hueco que deja antes de volver a su línea tras pasar
+
+# Medidor de tiempo perdido detrás de otro. De él sale el riesgo: 0 = tranquilo, 1 = apurado.
+mide_m = 25.0              # lo mide con el que lleve a menos de esto
+solo_m = 60.0              # va solo si no tiene a nadie más cerca que esto
+paciencia_s = 0.3          # segundos que pierde antes de empezar a arriesgar más
+apuro_s = 1.2              # y los que tarda desde ahí en arriesgar al máximo
+espejo_s = 0.6             # deja sitio al que llega por detrás si lo alcanzará en este tiempo
+abierto_m = 0.5            # si se abre más que esto de lo planeado, levanta el pie
+olvida_s = 40.0            # si deja de llevarlo delante, lo olvida en este tiempo
+
+# Adelantar. Los pares son [tranquilo, apurado].
+mira_m = 60.0              # distancia a la que se considera que sigue a otro
+reaccion_s = [0.10, 0.06]  # margen de tiempo tras otro coche al frenar y en curva
+pegado_m = [1.8, 1.0]      # hueco al que se acerca en recta, para coger el rebufo
+morro_m = [2.3, 3.5]       # sale desde medio coche de distancia...
+salir_ventaja_ms = 0.7     # ...o antes si le gana esta velocidad, lo justo para apartarse
+pierde_m = [1.0, 6.0]      # avance que acepta perder si no sale bien
+ultimo_s = [1.6, 1.8]      # «antes de frenar»: a estos segundos de la frenada...
+ultimo_m = [8.0, 12.0]     # ...se tira por dentro desde esta distancia...
+al_lado_en_curva_m = [4.6, 6.9]  # ...si al girar el otro le lleva como mucho esto...
+pierde_dentro_m = [20.0, 40.0]   # ...y pierde menos de esto por la trazada interior, más cerrada
+
+# Contratrazada: entra abierto, retrasa el vértice y sale por dentro del otro.
+contra_hueco_m = 10.0      # con el otro a menos de esto
+contra_recta_m = 250.0     # solo si detrás de la curva hay una recta así
+contra_abre_m = 1.0        # lo que se abre a la entrada
+contra_retrasa_m = 25.0    # lo que retrasa el vértice
+contra_cierra_m = 1.0      # y lo que se queda por dentro a la salida
+fuera_de_linea = 0.02      # ritmo que pierde el otro por cada metro que se aparte de su línea en curva
+contra_gana_m = [2.0, 0.0] # avance que debe ganar frente a seguir detrás
+
+# Defender: un solo movimiento por curva.
+defensa_hueco_m = 7.0      # solo si el de detrás está más cerca que esto
+defensa_llega_m = 4.0      # y si llegaría a menos de esto a la frenada
+defensa_max_m = 220.0      # tramo antes de la frenada en el que puede moverse
+defensa_min_m = 60.0
+defensa_borde_m = 2.6      # su centro al borde interior: no cabe otro coche
