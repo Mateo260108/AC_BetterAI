@@ -16,7 +16,7 @@ PERMISO = "\n[_SCRIPTING_PHYSICS]\nALLOW_APPS=1\n"
 
 def instalar_app(ac):
     if not (Path(ac) / "acs.exe").exists():
-        raise ValueError(f"No encuentro Assetto Corsa en {ac}. Corrige la ruta en config.toml")
+        raise ValueError(f"Assetto Corsa no encontrado en {ac}. La ruta se configura en config.toml")
     destino = Path(ac) / "apps" / "lua" / "PilotoAC"
     shutil.copytree(RAIZ / "app_lua" / "PilotoAC", destino, dirs_exist_ok=True)
     print(f"App instalada en {destino}")
@@ -38,7 +38,7 @@ def devolver_volante(cfg=None, copias=RAIZ / "copias"):
     copia = copias / time.strftime("controls_%Y%m%d_%H%M%S.ini")
     shutil.copy2(activo, copia)
     shutil.copyfile(mio, activo)
-    print(f"Controles de AC: vuelven a ser los de tu volante. Los del mando virtual quedan en {copia}")
+    print(f"Controles de AC: restaurado el perfil del volante. Copia del perfil del mando virtual en {copia}")
 
 
 def _clonar(origen, destino):
@@ -66,7 +66,7 @@ def crear_circuito(ac, pista, trazado=""):
     superficies = (origen / "data" / "surfaces.ini").read_text(encoding="utf-8-sig", errors="replace")
     superficies, cambios = re.subn(r"(\[SURFACE_0\][^\[]*?WAV_PITCH\s*=)[^\r\n]*", r"\g<1>extended-0", superficies, count=1)
     if not cambios:
-        raise ValueError(f"surfaces.ini de {pista} no tiene el formato esperado: no he creado nada")
+        raise ValueError(f"Formato de surfaces.ini no compatible en {pista}: circuito no creado")
     if trazado:
         destino, ui = origen.with_name(trazado + SUFIJO), pistas / pista / "ui"
         ui, ui_nueva = ui / trazado, ui / (trazado + SUFIJO)
@@ -88,5 +88,5 @@ def crear_circuito(ac, pista, trazado=""):
     ficha = (ui_nueva / "ui_track.json").read_text(encoding="utf-8-sig", errors="replace")
     ficha = re.sub(r'("name"\s*:\s*")([^"]*)', r"\1\2 (PilotoAC)", ficha, count=1)
     (ui_nueva / "ui_track.json").write_text(ficha, encoding="utf-8")
-    print(f"Circuito listo: {destino}. En Content Manager aparece como «... (PilotoAC)».")
+    print(f"Circuito preparado: {destino}. Nombre en Content Manager: «... (PilotoAC)».")
     return destino

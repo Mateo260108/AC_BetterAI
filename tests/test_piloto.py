@@ -67,14 +67,14 @@ def test_entrenar_mejora_guarda_y_conserva_lo_anterior(tmp_path, monkeypatch, ca
     args = ["entrenar", "ks_red_bull_ring/layout_gp", "--coche", "bmw_z4_gt3", "--minutos", "0.3"]
     assert orden.main(args) is None and orden.main(args) is None
     dicho = capsys.readouterr().out
-    assert "desde el modo base" in dicho and "Vuelta estimada en AC: de" in dicho and "sigue desde" in dicho
+    assert "desde el modo base" in dicho and "Vuelta estimada en AC: de" in dicho and "desde el entrenamiento guardado" in dicho
     carpeta = tmp_path / "ks_red_bull_ring-layout_gp-bmw_z4_gt3"
     nueva, params, datos = Referencia.abrir(pista, carpeta)
     base = medir(pista, z4, ref, ref.parametros(z4), AGARRE_AC)[2]
     vuelta = medir(pista, z4, nueva, params, AGARRE_AC)[2]
     assert vuelta < base - 0.5 and vuelta == pytest.approx(datos["vuelta"], abs=0.02)
     copias = list(carpeta.glob("antes_*"))
-    assert len(copias) == ("lo anterior, en" in dicho)
+    assert len(copias) == ("copia del anterior en" in dicho)
     assert all(Referencia.abrir(pista, x) for x in copias)
 
 
@@ -84,7 +84,7 @@ def test_lee_la_carrera_de_content_manager(tmp_path):
     assert s.circuito == ("imola", "") and s.entreno("lotus_98t") == "imola-lotus_98t"
     assert s.coches == (Participante("bmw_z4_gt3", "Yo", 95, 50), Participante("lotus_98t", "Ana", 88, 35),
                         Participante("bmw_z4_gt3", "Rival 2", 95, 50))
-    with pytest.raises(ValueError, match="última carrera"):
+    with pytest.raises(ValueError, match="Última carrera"):
         leer_sesion(tmp_path / "nada.ini")
 
 
@@ -144,11 +144,11 @@ def test_crear_circuito_sin_tocar_el_original(ac_falso, pista, trazado, copia):
 
 
 def test_crear_circuito_avisa_si_no_puede(ac_falso):
-    with pytest.raises(ValueError, match="No encuentro el circuito"):
+    with pytest.raises(ValueError, match="Circuito no encontrado"):
         preparar.crear_circuito(ac_falso, "no_existe")
     f = ac_falso / "content/tracks/imola/data/surfaces.ini"
     f.write_text("[OTRA]\n")
-    with pytest.raises(ValueError, match="no he creado nada"):
+    with pytest.raises(ValueError, match="circuito no creado"):
         preparar.crear_circuito(ac_falso, "imola")
     assert not (ac_falso / "content/tracks/imola_piloto").exists()
 

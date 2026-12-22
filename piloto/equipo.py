@@ -63,5 +63,5 @@ class Equipo:
             ruta = self._ruta_carreras(id, entrenado)
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_text(json.dumps({"ritmo": np.round(ritmo, 4).tolist()}), encoding="utf-8")
-            avisos.append(f"{id}, curva {curva + 1}: irá al {100 * ritmo[curva]:.0f} % de su ritmo.")
+            avisos.append(f"{id}, curva {curva + 1}: ritmo ajustado al {100 * ritmo[curva]:.0f} %.")
         return avisos

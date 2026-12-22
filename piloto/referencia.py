@@ -46,7 +46,7 @@ class Referencia:
         zonas = [(a, b) for a, b in zonas if (b - a) * m > 30
                  and self.v[np.arange(a, b) % n].min() < 0.97 * self.v[a % n]]
         if not zonas:
-            raise ValueError("Este coche hace todo el circuito a fondo: no hay ninguna curva que preparar")
+            raise ValueError("Circuito sin curvas para este coche: todo el recorrido se hace a fondo")
         self.curvas = []
         for a, b in zonas:
             idx = np.arange(a, b)
@@ -146,7 +146,7 @@ class Referencia:
             ref = cls(pista, *(z[k] for k in CANALES))
         params = np.array(d["curvas"])
         if tuple(d["parametros"]) != PARAMS or len(params) != ref.n_curvas:
-            raise ValueError(f"Lo entrenado en {carpeta.name} es de otra versión: entrena de nuevo")
+            raise ValueError(f"Entrenamiento de otra versión en {carpeta.name}: es necesario repetirlo")
         return ref, params, d
 
 

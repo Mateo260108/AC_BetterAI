@@ -29,7 +29,7 @@ def preparar(args, cfg):
     devolver_volante()
     for x in args.circuitos or [None]:
         crear_circuito(ac, *_circuito(x))
-    print("Si Content Manager estaba abierto, reinícialo para que vea el circuito.")
+    print("Si Content Manager está abierto, es necesario reiniciarlo para que aparezca el circuito.")
 
 
 def rivales(args, cfg):
@@ -49,26 +49,26 @@ def rivales(args, cfg):
             time.sleep(0.5)
             d = juego.coches()
             if not juego.vivo():
-                avisar("Esperando a que abras una carrera en Content Manager. Ctrl+C para salir.")
+                avisar("Esperando una carrera de Content Manager. Ctrl+C para salir.")
             elif juego.info()["version"] != VERSION_APP:
-                avisar("La app del juego es de otra versión: cierra AC y ejecuta 'piloto preparar'.")
+                avisar("Versión incorrecta de la app del juego. Solución: cerrar AC y ejecutar 'piloto preparar'.")
             elif juego.info()["online"]:
-                avisar("Sesión online: el piloto solo funciona offline.")
+                avisar("Sesión online no compatible: solo funciona offline.")
             elif d is None or d["n"] < 2 or d["terminada"]:
                 continue
             elif juego.info()["fisica"] != 1:
-                avisar("Este circuito no deja conducir a los rivales. Ejecuta 'piloto preparar' y elige el "
-                       "que acaba en (PilotoAC).")
+                avisar("Circuito sin preparar. Solución: ejecutar 'piloto preparar' y seleccionar el circuito "
+                       "terminado en (PilotoAC).")
             else:
                 avisado = None
                 carrera(Equipo(_ultima(), cfg, args.base), juego, args.guardar, Parrilla, contar)
     except KeyboardInterrupt:
-        print("Parado: los rivales vuelven a la IA de AC.")
+        print("Detenido: los rivales vuelven a la IA de AC.")
 
 
 def carrera(equipo, juego, guardar, Parrilla, contar):
     s, fecha = equipo.sesion, time.strftime("%Y%m%d_%H%M%S")
-    print("Carrera en", " ".join(s.circuito))
+    print("Circuito:", " ".join(s.circuito))
     for id in sorted({x.modelo for x in s.coches[1:]}):
         try:
             print(f"  {id}: {'entrenado' if equipo.modelo(id)[-1] else 'modo base'} en este circuito")
@@ -76,7 +76,7 @@ def carrera(equipo, juego, guardar, Parrilla, contar):
             pass             # lo cuenta la parrilla
     p = Parrilla(equipo, juego, RAIZ / "datos" / fecha if guardar else None)
     try:
-        print("Carrera terminada." if p.correr() else "El juego ha dejado de responder.")
+        print("Carrera terminada." if p.correr() else "El juego no responde.")
     finally:
         filas = p.resumen()
         if filas:
@@ -86,7 +86,7 @@ def carrera(equipo, juego, guardar, Parrilla, contar):
             ruta.write_text(json.dumps(filas, indent=1, ensure_ascii=False), encoding="utf-8")
             print(f"Resumen en {ruta}")
             for x in equipo.aprender([(x["coche"], c) for x in filas for c in x["salidas_solo"]]):
-                print("Se salieron solos:", x)
+                print("Salida de pista sin rivales cerca:", x)
 
 
 def entrenar(args, cfg):
@@ -99,8 +99,8 @@ def entrenar(args, cfg):
         coche, ref, params, _, entrenado = equipo.modelo(id)
         carpeta, antes = equipo.carpeta(id), medir(equipo.pista, coche, ref, params, AGARRE_AC)[2]
         mejor, habia, copia = antes, (carpeta / "entreno.json").exists(), carpeta / time.strftime("antes_%Y%m%d_%H%M%S")
-        print(f"{id} en {pista} {trazado}: {'sigue desde lo entrenado' if entrenado else 'desde el modo base'}. "
-              "Ctrl+C para parar y quedarse lo mejor.")
+        print(f"{id} en {pista} {trazado}: inicio desde {'el entrenamiento guardado' if entrenado else 'el modo base'}. "
+              "Ctrl+C para detener y conservar el mejor resultado.")
 
         def guardar(en):
             nonlocal mejor
@@ -115,25 +115,25 @@ def entrenar(args, cfg):
             ref.guardar(carpeta, en.mejor_params, origen="simulador", vuelta=round(t, 2))
         entrenar(equipo.pista, coche, ref, params, args.minutos, guardar)
         if mejor == antes:
-            print("No ha encontrado nada mejor: se queda como estaba.")
+            print("Sin mejoras: se conserva el resultado anterior.")
             continue
         print(f"Vuelta estimada en AC: {f'de {antes:.2f} a ' if np.isfinite(antes) else ''}{mejor:.2f} s. "
-              f"Guardado en {carpeta}" + (f"; lo anterior, en {copia.name}" if copia.exists() else ""))
+              f"Guardado en {carpeta}" + (f"; copia del anterior en {copia.name}" if copia.exists() else ""))
 
 
 def main(argv=None):
-    a = argparse.ArgumentParser(prog="piloto", description="Rivales para Assetto Corsa que corren como personas. Solo offline.")
+    a = argparse.ArgumentParser(prog="piloto", description="IA para los rivales de Assetto Corsa. Solo offline.")
     sub = a.add_subparsers(dest="orden", required=True)
-    q = sub.add_parser("preparar", help="instala la app y crea la copia del circuito que deja conducir a los rivales")
-    q.add_argument("circuitos", nargs="*", help="p. ej. imola o ks_monza66/full; si no, el de la última carrera")
-    q = sub.add_parser("rivales", help="conduce a los rivales de cada carrera que abras (lo que hace si no se le dice nada)")
-    q.add_argument("--base", action="store_true", help="no usa lo entrenado: la línea de la IA y la física del coche")
-    q.add_argument("--guardar", action="store_true", help="guarda la telemetría en datos/ para analizarla")
+    q = sub.add_parser("preparar", help="instala la app y crea la copia del circuito compatible con el piloto")
+    q.add_argument("circuitos", nargs="*", help="p. ej. imola o ks_monza66/full; por defecto, el de la última carrera")
+    q = sub.add_parser("rivales", help="conduce a los rivales en cada carrera (orden por defecto)")
+    q.add_argument("--base", action="store_true", help="ignora los entrenamientos: solo la línea de la IA y la física del coche")
+    q.add_argument("--guardar", action="store_true", help="guarda la telemetría en datos/")
     q = sub.add_parser("entrenar", help="mejora los tiempos en un circuito, en el simulador, sin abrir AC")
-    q.add_argument("circuito", nargs="?", help="como en preparar; si no, el de la última carrera")
-    q.add_argument("--coche", action="append", help="carpeta del coche; se puede repetir. Si no, los de la última carrera")
-    q.add_argument("--minutos", type=float, default=10, help="máximo por coche; antes si deja de mejorar")
-    q.add_argument("--desde-cero", action="store_true", help="olvida lo entrenado y parte del modo base")
+    q.add_argument("circuito", nargs="?", help="como en preparar; por defecto, el de la última carrera")
+    q.add_argument("--coche", action="append", help="carpeta del coche; se puede repetir. Por defecto, los de la última carrera")
+    q.add_argument("--minutos", type=float, default=10, help="máximo por coche; termina antes si no hay mejoras")
+    q.add_argument("--desde-cero", action="store_true", help="descarta el entrenamiento guardado y parte del modo base")
     args = a.parse_args(argv or ["rivales"])
     try:
         return {"preparar": preparar, "rivales": rivales, "entrenar": entrenar}[args.orden](args, cargar())

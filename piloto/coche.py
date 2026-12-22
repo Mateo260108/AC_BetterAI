@@ -37,7 +37,7 @@ def leer_datos(carpeta):
     if (carpeta / "data").is_dir():
         return {f.name.lower(): f.read_text(encoding="latin1") for f in (carpeta / "data").iterdir() if f.is_file()}
     if not (carpeta / "data.acd").exists():
-        raise ValueError(f"No encuentro los datos del coche en {carpeta}")
+        raise ValueError(f"Datos del coche no encontrados: {carpeta}")
     b, clave, datos = (carpeta / "data.acd").read_bytes(), _clave(carpeta.name), {}
     o = 8 if struct.unpack_from("<i", b)[0] == -1111 else 0
     while o < len(b):
@@ -49,7 +49,7 @@ def leer_datos(carpeta):
         datos[nombre.lower()] = (x - np.resize(np.frombuffer(clave, "u1"), n)).tobytes().decode("latin1")
         o += 4 + 4 * n
     if "car.ini" not in datos or "TOTALMASS" not in datos["car.ini"]:
-        raise ValueError(f"Los datos de {carpeta.name} están protegidos y no se pueden leer")
+        raise ValueError(f"Datos del coche {carpeta.name} protegidos: lectura no disponible")
     return datos
 
 

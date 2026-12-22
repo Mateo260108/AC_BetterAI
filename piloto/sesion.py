@@ -40,7 +40,7 @@ class Sesion:
 def leer_sesion(ruta):
     c = configparser.ConfigParser(strict=False, interpolation=None, comment_prefixes=(";",))
     if not c.read(ruta, encoding="utf-8-sig") or "RACE" not in c:
-        raise ValueError(f"No encuentro la última carrera en {ruta}")
+        raise ValueError(f"Última carrera no encontrada en {ruta}")
     r = c["RACE"]
 
     def participante(k):

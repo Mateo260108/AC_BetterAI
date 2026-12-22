@@ -64,7 +64,7 @@ def test_tras_salirse_solo_lo_rescata_la_ia_lo_recupera_y_aprende(montar, tmp_pa
     m = [x[0] for x in juego.modos]
     k = round(hecho[0] / 0.02)
     assert VIGILADO in m[k:k + 60] and m[-5] == CONDUCIDO
-    assert any("Lo rescata la IA" in x for x in dicho)
+    assert any("devuelto a la IA" in x for x in dicho)
     # La próxima vez irá más despacio en esa curva, y solo en esa.
     curva, = p.coches[0].salidas
     antes = p.equipo.modelo(Z4)[3].copy()
@@ -115,7 +115,7 @@ def test_un_coche_que_no_se_puede_leer_se_queda_con_la_ia(montar):
     s = p.equipo.sesion
     p.equipo.sesion = Sesion(s.pista, s.trazado, (*s.coches[:2], Participante("no_existe", "X")))
     p.correr(limite_s=12)
-    assert [x.k for x in p.coches] == [1] and any("1 de ellos" in x for x in dicho)
+    assert [x.k for x in p.coches] == [1] and any("IA de AC: 1" in x for x in dicho)
     assert {x[1] for x in juego.modos} == {LIBRE}
 
 
@@ -173,8 +173,8 @@ def test_orden_rivales_de_principio_a_fin(tmp_path, monkeypatch, capsys, pista, 
     monkeypatch.setattr(orden.time, "sleep", dormir)
     assert orden.main(["rivales", "--base", "--guardar"]) is None
     dicho = capsys.readouterr().out
-    for x in ("es de otra versión", "acaba en (PilotoAC)", "modo base", "rápido y prudente (90/20)",
-              "a cargo de nuestro piloto: 2", "Carrera terminada", "vuelven a la IA"):
+    for x in ("Versión incorrecta", "terminado en (PilotoAC)", "modo base", "rápido y prudente (90/20)",
+              "Rivales controlados: 2", "Carrera terminada", "vuelven a la IA"):
         assert x in dicho, x
     r = json.loads(next((tmp_path / "datos").glob("*_rivales.json")).read_text(encoding="utf-8"))
     assert [x["nombre"] for x in r] == ["B", "C"]

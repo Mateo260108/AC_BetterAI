@@ -67,7 +67,7 @@ class Conducido:
             if motivo != "golpe":            # tras un golpe sigue; de lo demás lo saca la IA
                 if motivo in ("fuera de pista", "muy lejos de la pista") and self._solo():
                     self.salidas.append(int(self.piloto.base.ref.curva_de[p.i]))
-                self.decir(f"{self.nombre}: {motivo} en el metro {p.s:.0f}. Lo rescata la IA.")
+                self.decir(f"{self.nombre}: {motivo} en el metro {p.s:.0f}. Control devuelto a la IA de AC.")
                 return self._ceder(t, RESCATE_S)
         tiempo = self.sup.vuelta(e, p.s)
         if tiempo:
@@ -117,8 +117,8 @@ class Parrilla:
             self.coches.append(Conducido(k, nombres[k], q, reg, self.decir))
             self.decir(f"  {nombres[k]}: {q.perfil}")
         for error, cuantos in sin_datos.items():
-            self.decir(f"{error}. {cuantos} de ellos los lleva la IA de AC.")
-        self.decir(f"Rivales a cargo de nuestro piloto: {len(self.coches)}. Ctrl+C los devuelve.")
+            self.decir(f"{error}. Coches controlados por la IA de AC: {cuantos}.")
+        self.decir(f"Rivales controlados: {len(self.coches)}. Ctrl+C para devolverlos a la IA de AC.")
 
     def _imagen(self, d):
         self.vistos = [rival_de(k, c) for k, c in enumerate(d["coches"]) if c[10] > 0.5]
@@ -174,6 +174,6 @@ def contar(filas, decir=print):
               + (f", {len(x['incidentes'])} incidentes" if x["incidentes"] else ""))
         if sum(perdido.values()) >= 1:
             peor = max(perdido, key=perdido.get)
-            decir(f"    Perdió {sum(perdido.values()):.0f} s detrás de otros, sobre todo hacia la curva {peor}.")
+            decir(f"    Tiempo perdido detrás de otros coches: {sum(perdido.values()):.0f} s, sobre todo hacia la curva {peor}.")
         if x["al_corte_s"] > 5:
-            decir(f"    Pasó {x['al_corte_s']:.0f} s al límite de revoluciones: AC no le subía de marcha.")
+            decir(f"    Tiempo al límite de revoluciones: {x['al_corte_s']:.0f} s.")

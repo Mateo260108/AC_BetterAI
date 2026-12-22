@@ -4,6 +4,15 @@ Rivales para Assetto Corsa que corren como personas: se pegan al rebufo, eligen 
 aguantan en paralelo y defienden. Tú corres con tu volante; el piloto lleva a los demás coches desde fuera
 del juego. **Solo offline.** Vale para cualquier coche y para cualquier circuito cerrado con línea de IA.
 
+## Requisitos
+
+- **Windows** y **Assetto Corsa** para PC (el original, no Competizione ni EVO).
+- **[Content Manager](https://acstuff.club/app/)**, para preparar las carreras y elegir la fuerza y la agresividad.
+- **Custom Shaders Patch**, que se instala desde Content Manager. Probado con la versión 0.2.11.
+- **[uv](https://docs.astral.sh/uv/)**, que descarga Python 3.11 si no lo tienes. Los comandos están en
+  [Instalación y pruebas](#instalación-y-pruebas).
+- Si Assetto Corsa no está en la carpeta habitual de Steam, cambia `ruta` en `config.toml`.
+
 ## Uso
 
 Desde esta carpeta, en PowerShell:

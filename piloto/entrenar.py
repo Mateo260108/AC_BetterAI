@@ -151,5 +151,5 @@ def entrenar(pista, coche, ref, params, minutos=10.0, guardar=lambda _: None, de
                 elif en.mejor < np.inf:
                     quieto += 1
         except KeyboardInterrupt:
-            decir("Parado: se queda lo mejor hasta ahora.")
+            decir("Detenido: se conserva el mejor resultado.")
     return en

@@ -50,10 +50,10 @@ class Pista:
         try:
             b = open(ruta, "rb").read()
         except FileNotFoundError:
-            raise ValueError(f"No encuentro el circuito, o no tiene línea de IA: {ruta}") from None
+            raise ValueError(f"Circuito no encontrado o sin línea de IA: {ruta}") from None
         version, n = struct.unpack_from("<2i", b, 0)
         if version != 7:
-            raise ValueError(f"La línea de IA de este circuito es de un formato que no sé leer (versión {version})")
+            raise ValueError(f"Formato de la línea de IA no compatible (versión {version})")
         pts = np.frombuffer(b, "<f4", n * 5, 16).reshape(n, 5)
         o = 16 + 20 * n
         extra, = struct.unpack_from("<i", b, o)
@@ -63,7 +63,7 @@ class Pista:
         xz, lados = pts[:, [0, 2]].astype(float), det[:, 5:7].astype(float)
         tramos = np.linalg.norm(np.roll(xz, -1, 0) - xz, axis=1)
         if tramos[-1] > 60:
-            raise ValueError("Es un recorrido abierto: el piloto necesita un circuito cerrado")
+            raise ValueError("Recorrido abierto no compatible: se necesita un circuito cerrado")
         largo = tramos.sum()
         if abs(largo / n / PASO_M - 1) > 0.15:           # puntos demasiado juntos o separados
             s, u = np.concatenate([[0], np.cumsum(tramos)[:-1]]), np.arange(0, largo - 0.5, PASO_M)
